@@ -1,0 +1,20 @@
+# Secrets: only the example settings file is tracked
+.env
+**/.env
+!.env.example
+
+# Python, virtual environments, caches, OS files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.DS_Store
+
+# Local data: databases, search cache, run traces, voice recordings
+/data
+*.db
+*.db-shm
+*.db-wal

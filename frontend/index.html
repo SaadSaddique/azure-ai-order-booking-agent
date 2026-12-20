@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Basic Menu Agent order intake assistant">
+  <title>Basic Menu Agent · Approach 3: Voice Live API</title>
+  <link rel="stylesheet" href="/static/styles.css?v=20261119-1">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand-block">
+      <div class="brand-mark" aria-hidden="true">BM</div>
+      <div>
+        <p class="brand-eyebrow">ORDER INTAKE</p>
+        <h1>Basic Menu Agent <span class="approach-badge">Approach 3: Voice Live API</span></h1>
+        <p class="brand-subtitle">A guided conversation for approved menu orders</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="newConversationButton" class="button button-secondary" type="button">
+        <span aria-hidden="true">＋</span> New conversation
+      </button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <section class="chat-card card" aria-labelledby="conversationHeading">
+      <div class="card-heading conversation-heading">
+        <div>
+          <p class="section-eyebrow">LIVE CONVERSATION</p>
+          <h2 id="conversationHeading">Order assistant</h2>
+          <p>Share your requirements naturally. I’ll collect the details and guide you through approved choices.</p>
+        </div>
+        <span class="text-only-status" aria-label="Text and voice conversation">Text and voice</span>
+      </div>
+
+      <div id="messageHistory" class="message-history" role="log" aria-live="polite" aria-label="Conversation history"></div>
+
+      <div id="loadingIndicator" class="loading-indicator" role="status" aria-live="polite" hidden>
+        <span class="loading-avatar" aria-hidden="true">✦</span>
+        <span>Assistant is thinking<span class="loading-ellipsis" aria-hidden="true">…</span></span>
+      </div>
+
+      <div id="requestError" class="request-error" role="alert" hidden></div>
+
+      <div id="quickReplies" class="quick-replies" role="group" aria-label="Suggested answers" hidden></div>
+
+      <form id="chatForm" class="composer">
+        <label class="sr-only" for="messageInput">Your message</label>
+        <textarea id="messageInput" rows="2" maxlength="2000" placeholder="Tell me what you’re arranging…" autocomplete="off"></textarea>
+        <div id="quickAnswerWrap" class="quick-answer" hidden>
+          <label for="quickAnswerSelect">Quick answer</label>
+          <select id="quickAnswerSelect" aria-describedby="quickAnswerHint">
+            <option value="">Choose an answer…</option>
+          </select>
+          <span id="quickAnswerHint">Selection prepares an answer; press Send to submit.</span>
+        </div>
+        <div class="voice-buttons" hidden><!-- shown by voice.js from the Voice Agent -->
+          <button id="micButton" class="icon-button" type="button" aria-label="Speak your message" aria-pressed="false" title="Speak your message">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          </button>
+          <button id="callButton" class="icon-button" type="button" aria-label="Start a voice call" title="Start a voice call">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
+          </button>
+          <!-- the same call with the audio through Twilio (development; voice.js shows it on 127.0.0.1) -->
+          <button id="twilioCallButton" class="icon-button icon-button-twilio" type="button" aria-label="Start a voice call through Twilio" aria-pressed="false" title="Call through Twilio" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
+            <span class="icon-badge" aria-hidden="true">T</span>
+          </button>
+        </div>
+        <button id="sendButton" class="button button-primary" type="submit">
+          <span>Send</span><span class="send-icon" aria-hidden="true">↑</span>
+        </button>
+      </form>
+      <p class="input-hint"><kbd>Enter</kbd> to send <span aria-hidden="true">·</span> <kbd>Shift</kbd> + <kbd>Enter</kbd> for a new line</p>
+    </section>
+
+    <div class="side-column">
+      <aside class="order-card card" aria-labelledby="orderHeading">
+        <div class="order-card-heading">
+          <div>
+            <p class="section-eyebrow">LIVE DRAFT</p>
+            <h2 id="orderHeading">Order draft</h2>
+            <p class="order-subtitle">Read-only view of validated conversation data</p>
+          </div>
+          <div class="progress-chip" aria-live="polite">
+            <span id="progressSummary">0 of 5</span>
+            <span class="progress-label">sections</span>
+          </div>
+        </div>
+
+        <div class="session-meta">
+          <span>Session</span>
+          <code id="sessionIdValue">—</code>
+        </div>
+
+        <div id="trackerSections" class="tracker-sections"></div>
+
+        <p class="data-note"><span aria-hidden="true">●</span> Values shown here come from the current backend order state. Nothing in this panel submits an order.</p>
+      </aside>
+    </div>
+  </main>
+    <!-- Voice call: a floating card that stays in view at every step; the round icon folds it away -->
+    <div id="callBar" class="call-widget" data-state="thinking" role="status" aria-live="polite" hidden>
+      <div class="call-panel">
+        <div class="call-head">
+          <span class="call-dot" aria-hidden="true"></span>
+          <strong id="callState">Connecting…</strong>
+          <span id="callTimer" class="call-timer">0:00</span>
+        </div>
+        <p id="callHeard" class="call-line call-you"></p>
+        <p id="callSaid" class="call-line call-agent"></p>
+        <div class="call-actions">
+          <button id="callMuteButton" class="icon-button" type="button" aria-label="Mute microphone" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          </button>
+          <button id="callEndButton" class="icon-button icon-button-danger" type="button" aria-label="End call">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15c5-5 13-5 18 0l-2.5 2.5-3.5-2v-2.5a9 9 0 0 0-6 0v2.5l-3.5 2z"/></svg>
+          </button>
+        </div>
+      </div>
+      <button id="callOrb" class="call-orb" type="button" aria-label="Minimise the call" aria-expanded="true">
+        <span class="call-ring" aria-hidden="true"></span><span class="call-ring" aria-hidden="true"></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      </button>
+    </div>
+  <script src="/static/app.js?v=20261118-1" defer></script>
+  <script src="/static/voice.js" defer></script>
+</body>
+</html>

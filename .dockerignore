@@ -1,0 +1,29 @@
+# Secrets: settings come from the environment (compose env_file locally, app settings in the cloud)
+.env
+.env.*
+!.env.example
+
+# Data lives in /home/data (a volume), never in the image
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# Local files
+.venv/
+venv/
+frontend/
+.git/
+.gitignore
+.vscode/
+.idea/
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.DS_Store
+Dockerfile
+.dockerignore
+compose.yaml
+README.md

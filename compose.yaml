@@ -1,0 +1,26 @@
+# Run the Menu Agent container locally. See README.md.
+#   docker compose up --build      build and start (Ctrl+C stops)
+#   docker compose down            remove the container (the data in data/docker stays)
+name: menu-agent
+
+services:
+  menu-agent:
+    build: .
+    image: menu-agent:dev
+    # 127.0.0.1 only: reachable from this machine only, not from the network
+    ports:
+      - "127.0.0.1:8765:8765"
+    # Settings and secrets from .env, read by Docker at start; the file is never copied into the image
+    env_file: .env
+    environment:
+      # Local runs use plain http://, so the session cookie can't be "Secure"
+      MENU_AGENT_COOKIE_SECURE: "false"
+      # Local SQLite catalogue and storage. Fabric mode needs a managed identity (Azure).
+      MENU_AGENT_STORAGE_BACKEND: sqlite
+      MENU_AGENT_SQLITE_PATH: data/local_catalogue_and_orders.db
+      # Test orders are recorded but not sent to the booking system. Set "true" for an end-to-end test.
+      HANDOFF_ENABLED: "false"
+    # The container's data folder
+    volumes:
+      - ./data/docker:/home/data
+    restart: "no"

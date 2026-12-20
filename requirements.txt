@@ -1,0 +1,34 @@
+# Runtime dependencies of the Menu Agent, pinned to the tested versions (Python 3.14).
+
+# API and configuration
+fastapi==0.142.2
+uvicorn[standard]==0.54.0
+pydantic==2.13.5
+email-validator==2.4.0  # customer email format; no network lookups
+phonenumbers==9.0.44  # billing and delivery phones, Singapore and Pakistan
+python-dotenv==1.2.3
+httpx==0.28.1
+
+# Booking hand-off MCP server (menu_agent/integrations/booking_handoff/mcp_server.py, local stdio); 2.x API (MCPServer)
+mcp==2.3.0
+
+# Fabric SQL access (Azure CLI credential); requires Microsoft ODBC Driver 18
+azure-identity==1.25.3
+pyodbc==5.3.0
+
+# Azure OpenAI (structured understanding call + catalogue embeddings)
+openai==3.22.1
+
+# Conversation orchestration
+langgraph==1.2.12
+
+# Local Chroma store for VECTOR_STORE_BACKEND=chroma (offline development; used by langchain-chroma)
+chromadb==1.5.9
+
+# Catalogue vector store (menu_agent/integrations/search/)
+langchain-chroma==1.1.0
+langchain-classic==1.0.8
+langchain-core==1.6.6
+langchain-openai==1.6.6
+# VECTOR_STORE_BACKEND=azure_search
+azure-search-documents==12.0.0
