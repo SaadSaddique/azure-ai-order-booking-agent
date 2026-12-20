@@ -1,4 +1,4 @@
-# Menu Agent
+# AI-Powered Order Booking & Menu Discovery Platform
 
 An AI ordering agent for menu-based catering. It talks with a customer in plain language, from the first
 "I need food for an event" to a confirmed, priced order, and hands that order to a booking system. The same
